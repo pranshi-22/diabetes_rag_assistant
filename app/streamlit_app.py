@@ -36,6 +36,7 @@ from src.rag.rag_answer import (
     is_good_answer,
     extractive_answer,
     clean_text,
+    build_evidence,
     explain_risk_with_shap
 )
 
@@ -44,9 +45,8 @@ from src.rag.safety import (
 )
 
 from src.prediction.risk_context import (
-    save_risk_context,
-    load_risk_context,
-    clear_risk_context
+    build_risk_context,
+    format_risk_context_for_prompt
 )
 
 
@@ -70,6 +70,9 @@ if "messages" not in st.session_state:
 
 if "risk_result" not in st.session_state:
     st.session_state["risk_result"] = None
+
+if "risk_context" not in st.session_state:
+    st.session_state["risk_context"] = None
 
 if "shap_factors" not in st.session_state:
     st.session_state["shap_factors"] = []
@@ -133,11 +136,10 @@ with st.sidebar:
 
     if st.button(
         "Reset Risk Context",
-        use_container_width=True
+        width="stretch"
     ):
 
-        clear_risk_context()
-
+        st.session_state["risk_context"] = None
         st.session_state["risk_result"] = None
         st.session_state["shap_factors"] = []
 
@@ -243,9 +245,17 @@ with chat_tab:
                 "assistant"
             ):
 
-                st.warning(
-                    response
-                )
+                if safety_result["category"] in (
+                    "emergency",
+                    "self_harm"
+                ):
+                    st.error(
+                        response
+                    )
+                else:
+                    st.warning(
+                        response
+                    )
 
         else:
 
@@ -279,44 +289,26 @@ with chat_tab:
                     )
 
                 # ------------------------------------------------
-                # BUILD EVIDENCE
+                # BUILD EVIDENCE (same format as the CLI: labelled
+                # sources) + THIS visitor's risk context, if any
                 # ------------------------------------------------
 
-                evidence_parts = []
-
-                for document in ranked_documents:
-
-                    text = clean_text(
-                        document.get(
-                            "text",
-                            ""
-                        )
-                    )
-
-                    if text:
-
-                        evidence_parts.append(
-                            text
-                        )
-
-                evidence = "\n\n".join(
-                    evidence_parts
+                evidence = build_evidence(
+                    ranked_documents,
+                    query=user_question
                 )
 
-                # ------------------------------------------------
-                # LOAD RISK CONTEXT
-                # ------------------------------------------------
-
-                risk_context = load_risk_context()
+                risk_context = st.session_state.get(
+                    "risk_context"
+                )
 
                 if risk_context:
-
-                    evidence += (
-                        "\n\nMODEL RISK CONTEXT:\n"
-                        f"Risk level: "
-                        f"{risk_context.get('risk_level', 'Unknown')}\n"
-                        f"Risk percentage: "
-                        f"{risk_context.get('risk_percentage', 0):.2f}%"
+                    evidence = (
+                        format_risk_context_for_prompt(
+                            risk_context
+                        )
+                        + "\n\nTRUSTED DIABETES EVIDENCE\n"
+                        + evidence
                     )
 
                 # ------------------------------------------------
@@ -523,7 +515,7 @@ with risk_tab:
     if st.button(
         "🔍 Assess Diabetes Risk",
         type="primary",
-        use_container_width=True
+        width="stretch"
     ):
 
         try:
@@ -588,10 +580,20 @@ with risk_tab:
                 shap_factors
             )
 
-            save_risk_context(
-                result,
-                shap_factors
+            st.session_state["risk_context"] = (
+                build_risk_context(
+                    result,
+                    shap_factors
+                )
             )
+
+            for warning_text in result.get(
+                "warnings",
+                []
+            ):
+                st.warning(
+                    warning_text
+                )
 
             st.success(
                 "Risk assessment completed successfully."
@@ -792,7 +794,7 @@ with risk_tab:
 
                 st.dataframe(
                     dataframe,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True
                 )
 
@@ -843,7 +845,7 @@ with evaluation_tab:
 
         st.dataframe(
             dataframe,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 

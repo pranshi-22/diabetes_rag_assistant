@@ -94,7 +94,7 @@ def main():
 
     print("\nLoading embedding model...")
 
-    model = SentenceTransformer("all-MiniLM-L6-v2")
+    model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
     print("Embedding model loaded successfully!")
 
@@ -150,14 +150,12 @@ def main():
 
     metadata_path = VECTOR_STORE_FOLDER / "metadata.json"
 
-    with metadata_path.open("w", encoding="utf-8") as f:
-
-        json.dump(
-            documents,
-            f,
-            indent=2,
-            ensure_ascii=False
-        )
+    if not metadata_path.exists():
+        with metadata_path.open("w", encoding="utf-8") as f:
+            json.dump(documents, f, indent=2, ensure_ascii=False)
+        print("Metadata saved successfully!")
+    else:
+        print("Existing metadata preserved.")
 
     # ======================================
     # Final output

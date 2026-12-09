@@ -37,3 +37,12 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Trained model artifacts (recreate with the training scripts)
+models/
+
+# Local CLI risk context (contains user-specific model output)
+src/prediction/latest_risk_context.json
+
+# Generated vector store index (rebuild with build_vector_store.py)
+data/knowledge_base/vector_store/*.index

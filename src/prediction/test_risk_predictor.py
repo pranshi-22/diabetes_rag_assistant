@@ -14,7 +14,7 @@ def main():
         heart_disease=0,
         smoking_history="never",
         bmi=27.5,
-        HbA1c_level=5.8,
+        hba1c_level=5.8,
         blood_glucose_level=120,
     )
 

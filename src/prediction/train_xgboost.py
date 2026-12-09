@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
@@ -88,6 +89,8 @@ print("Training completed!")
 
 
 # 9. Save model
+os.makedirs("models", exist_ok=True)
+
 joblib.dump(
     pipeline,
     "models/xgboost.pkl"

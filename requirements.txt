@@ -1,4 +1,17 @@
-numpy==2.5.3
-pandas==3.0.5
-scikit-learn==1.9.0
-matplotlib==3.11.1
+# Core data / ML
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+xgboost>=2.1
+joblib>=1.4
+shap>=0.46
+matplotlib>=3.9
+
+# RAG
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+requests>=2.32
+pypdf>=4.0
+
+# App
+streamlit>=1.50

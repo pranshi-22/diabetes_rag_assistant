@@ -3,7 +3,9 @@ import gc
 import json
 import re
 import builtins
+import time
 import requests
+from functools import lru_cache
 import numpy as np
 import pandas as pd
 import faiss
@@ -29,9 +31,10 @@ from src.prediction.risk_context import (
     save_risk_context,
     load_risk_context,
     clear_risk_context,
+    format_risk_context_for_prompt,
 )
 
-from src.rag.safety import check_safety
+from src.rag.safety import check_safety, check_answer_safety
 
 
 # ============================================================
@@ -66,7 +69,17 @@ RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 OLLAMA_MODEL = "qwen3:4b"
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_URL = os.environ.get(
+    "OLLAMA_URL", "http://localhost:11434/api/generate"
+)
+
+# Qwen3-4B on a CPU laptop can need well over 15 s (cold start +
+# generation). Override with the OLLAMA_TIMEOUT environment variable.
+OLLAMA_TIMEOUT = int(os.environ.get("OLLAMA_TIMEOUT", "180"))
+
+# How long Ollama keeps the model in RAM after a request. "0" reloads the
+# model on every question (very slow). Use e.g. "10m" for a chat session.
+OLLAMA_KEEP_ALIVE = os.environ.get("OLLAMA_KEEP_ALIVE", "10m")
 
 
 # ============================================================
@@ -76,14 +89,36 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 RETRIEVE_TOP_K = 8
 RERANK_TOP_K = 5
 
-MAX_GENERATION_TOKENS = 160
+MAX_GENERATION_TOKENS = 200
 
 
 # ============================================================
 # LOAD VECTOR STORE
 # ============================================================
 
+@lru_cache(maxsize=1)
+def _cached_vector_store():
+    return _read_vector_store()
+
+
+@lru_cache(maxsize=1)
+def get_embedder():
+    """Load the embedding model once per process."""
+    return SentenceTransformer(EMBEDDING_MODEL)
+
+
+@lru_cache(maxsize=1)
+def get_reranker():
+    """Load the CrossEncoder once per process."""
+    return CrossEncoder(RERANKER_MODEL)
+
+
 def load_vector_store():
+    """Return (faiss_index, metadata). Cached after the first call."""
+    return _cached_vector_store()
+
+
+def _read_vector_store():
 
     if not os.path.exists(FAISS_INDEX_PATH):
         raise FileNotFoundError(
@@ -117,7 +152,7 @@ def retrieve(query, top_k=RETRIEVE_TOP_K):
 
     print("\n[1/4] Retrieving trusted evidence...")
 
-    model = SentenceTransformer(EMBEDDING_MODEL)
+    model = get_embedder()
 
     query_embedding = model.encode(
         [query],
@@ -145,9 +180,6 @@ def retrieve(query, top_k=RETRIEVE_TOP_K):
 
         results.append(item)
 
-    del model
-    gc.collect()
-
     return results
 
 
@@ -162,7 +194,7 @@ def rerank(query, documents, top_k=RERANK_TOP_K):
 
     print("[2/4] Reranking evidence...")
 
-    reranker = CrossEncoder(RERANKER_MODEL)
+    reranker = get_reranker()
 
     pairs = [
         (
@@ -187,9 +219,6 @@ def rerank(query, documents, top_k=RERANK_TOP_K):
 
     results = documents[:top_k]
 
-    del reranker
-    gc.collect()
-
     return results
 
 
@@ -212,28 +241,99 @@ def clean_text(text):
 # BUILD EVIDENCE
 # ============================================================
 
-def build_evidence(documents):
+# Qwen3-4B on a CPU laptop reads about 10-20 tokens per second, so every
+# extra word in the prompt costs time. Send only the most relevant
+# sentences, not five whole 500-word chunks.
+EVIDENCE_MAX_CHUNKS = 3
+EVIDENCE_WORDS_PER_CHUNK = 110
+
+
+def _looks_like_menu(sentence):
+    """True for scraped website menus ("Symptoms & Causes Risk Factors ...")."""
+
+    tokens = re.findall(r"[A-Za-z][A-Za-z']*", sentence)
+
+    if len(tokens) < 6:
+        return False
+
+    capitalised = sum(1 for t in tokens[1:] if t[0].isupper())
+
+    return capitalised / len(tokens) > 0.35
+
+
+def select_relevant_sentences(query, text, max_words):
+    """Pick the sentences of `text` that best match `query`."""
+
+    query_words = set(re.findall(r"\b[a-zA-Z]{4,}\b", query.lower()))
+
+    noise = (
+        "https://", "www.", "copyright", "all content", "table of contents",
+        "email updates", "last reviewed", "reviewed:", "page info",
+        "sign up for", "minor edits",
+    )
+
+    candidates = []
+
+    for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", text)):
+
+        sentence = sentence.strip()
+        lowered = sentence.lower()
+
+        if len(sentence.split()) < 6:
+            continue
+
+        if _looks_like_menu(sentence) or any(n in lowered for n in noise):
+            continue
+
+        overlap = len(query_words & set(re.findall(r"\b[a-zA-Z]{4,}\b", lowered)))
+
+        candidates.append((overlap, index, sentence))
+
+    # best-matching first (earlier sentence wins ties)
+    ranked = sorted(candidates, key=lambda c: (-c[0], c[1]))
+
+    chosen, words = [], 0
+
+    for overlap, index, sentence in ranked:
+
+        n = len(sentence.split())
+
+        if chosen and words + n > max_words:
+            continue
+
+        chosen.append((index, sentence))
+        words += n
+
+        if words >= max_words:
+            break
+
+    # restore reading order
+    return " ".join(sentence for _, sentence in sorted(chosen))
+
+
+def build_evidence(documents, query=None):
+    """
+    Build the labelled evidence block for the LLM prompt.
+
+    With `query`, each chunk is shortened to its most relevant sentences
+    and only the top EVIDENCE_MAX_CHUNKS chunks are used.
+    """
+
+    if query:
+        documents = documents[:EVIDENCE_MAX_CHUNKS]
 
     evidence_parts = []
 
     for i, document in enumerate(documents, start=1):
 
-        source = document.get(
-            "source",
-            "Unknown source"
-        )
+        source = document.get("source", "Unknown source")
+        chunk_id = document.get("chunk_id", "Unknown")
+        text = clean_text(document.get("text", ""))
 
-        chunk_id = document.get(
-            "chunk_id",
-            "Unknown"
-        )
-
-        text = clean_text(
-            document.get(
-                "text",
-                ""
-            )
-        )
+        if query:
+            text = select_relevant_sentences(
+                query, text, EVIDENCE_WORDS_PER_CHUNK
+            ) or text[:600]
 
         evidence_parts.append(
             f"[SOURCE {i}]\n"
@@ -249,67 +349,146 @@ def build_evidence(documents):
 # GENERATE ANSWER
 # ============================================================
 
-def generate_answer(query, evidence):
+def clean_llm_answer(answer):
+    """Remove <think> blocks and cut a half-finished last sentence."""
 
-    print("[3/4] Generating grounded answer...")
+    answer = re.sub(
+        r"<think>.*?</think>", "", answer, flags=re.DOTALL | re.IGNORECASE
+    )
 
-    prompt = f"""
-You are a diabetes education assistant.
+    # an unclosed <think> means the model never reached its real answer
+    if "<think>" in answer.lower():
+        return ""
 
-Answer the user's question using ONLY the evidence provided below.
+    answer = answer.strip()
+
+    if answer and answer[-1] not in ".!?":
+        last_end = max(
+            answer.rfind("."), answer.rfind("!"), answer.rfind("?")
+        )
+        if last_end > 40:
+            answer = answer[: last_end + 1]
+
+    return answer
+
+
+SYSTEM_PROMPT = """You are a diabetes education assistant.
+
+Answer the user's question using ONLY the evidence provided.
 
 Rules:
 1. Do not invent medical facts.
 2. Do not diagnose the user.
 3. Do not prescribe medication or dosage.
-4. If the evidence does not contain enough information, say:
-   "I don't have enough information in my trusted sources to answer that reliably."
-5. Keep the answer concise and easy to understand.
-6. Do not mention internal reasoning.
-7. Do not repeat the evidence unnecessarily.
+4. If the evidence does not contain enough information, answer exactly:
+   I don't have enough information in my trusted sources to answer that reliably.
+5. Keep the answer to 2-4 short sentences in simple language.
+6. Never describe your reasoning or repeat these rules.
 
-USER QUESTION:
-{query}
+Output format: write ONLY the final answer inside <answer></answer> tags,
+like <answer>Your short answer here.</answer>"""
 
-TRUSTED EVIDENCE:
-{evidence}
 
-ANSWER:
-"""
+def extract_final_answer(text):
+    """
+    Take the text inside <answer>...</answer>. Anything the model wrote
+    before the tag (e.g. leaked reasoning) is ignored. If there are no
+    tags, the whole text is returned and the validator decides.
+    """
+
+    match = re.search(
+        r"<answer>(.*?)</answer>", text, flags=re.DOTALL | re.IGNORECASE
+    )
+
+    if match:
+        return match.group(1).strip()
+
+    # opening tag but no closing tag (answer was cut off)
+    opening = re.search(r"<answer>", text, flags=re.IGNORECASE)
+
+    if opening:
+        return text[opening.end():].strip()
+
+    return text.strip()
+
+
+def build_qwen_prompt(query, evidence):
+    """
+    Build the Qwen3 chat prompt by hand (raw mode).
+
+    The assistant turn is PRE-FILLED with an empty <think></think> block
+    and the opening <answer> tag. This is Qwen3's official way to switch
+    thinking off, and it does not depend on the Ollama version or its
+    `think` option. The model can only continue with the answer text.
+    """
+
+    user_message = (
+        f"USER QUESTION:\n{query}\n\n"
+        f"TRUSTED EVIDENCE:\n{evidence}\n\n"
+        "Reply with the final answer only, inside <answer></answer> tags."
+    )
+
+    return (
+        f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n"
+        f"<|im_start|>user\n{user_message}<|im_end|>\n"
+        "<|im_start|>assistant\n<think>\n\n</think>\n\n<answer>"
+    )
+
+
+def generate_answer(query, evidence):
+
+    print("[3/4] Generating grounded answer...")
 
     payload = {
         "model": OLLAMA_MODEL,
-        "prompt": prompt,
+        "prompt": build_qwen_prompt(query, evidence),
+        "raw": True,
         "stream": False,
-        "temperature": 0.2,
-        "num_predict": MAX_GENERATION_TOKENS,
-        "think": False,
-        "keep_alive": 0,
+        "keep_alive": OLLAMA_KEEP_ALIVE,
+        # Ollama only honours sampling / length settings inside "options"
+        "options": {
+            "temperature": 0.2,
+            "num_predict": MAX_GENERATION_TOKENS,
+            "num_ctx": 2048,
+            "stop": ["</answer>", "<|im_end|>"],
+        },
     }
+
+    started = time.time()
 
     try:
 
         response = requests.post(
             OLLAMA_URL,
             json=payload,
-            timeout=15,
+            timeout=OLLAMA_TIMEOUT,
         )
 
         response.raise_for_status()
 
         data = response.json()
 
-        answer = data.get(
-            "response",
-            ""
-        ).strip()
+        raw = data.get("response", "") or ""
 
-        return answer
+        raw = re.sub(
+            r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE
+        )
+
+        answer = extract_final_answer(raw)
+
+        print(
+            f"LLM answered in {time.time() - started:.0f}s "
+            f"({len(answer.split())} words)"
+        )
+
+        return clean_llm_answer(answer)
 
     except Exception as e:
 
         print(
-            f"LLM generation unavailable: {e}"
+            f"LLM generation unavailable after "
+            f"{time.time() - started:.0f}s "
+            f"(timeout is {OLLAMA_TIMEOUT}s): {e}"
         )
 
         return ""
@@ -322,6 +501,7 @@ ANSWER:
 def is_good_answer(answer):
 
     if not answer:
+        print("Answer rejected: LLM returned nothing usable.")
         return False
 
     lowered = answer.lower()
@@ -341,10 +521,30 @@ def is_good_answer(answer):
     for pattern in bad_patterns:
 
         if pattern in lowered:
+            print(
+                f"Answer rejected: contains reasoning phrase "
+                f"'{pattern}'. Start of answer: "
+                f"{answer[:200]!r}"
+            )
             return False
 
     if len(answer.strip()) < 20:
+        print("Answer rejected: too short.")
         return False
+
+    # Post-generation safety check: reject unsafe LLM output so the
+    # caller falls back to the extractive (quoted-from-source) answer.
+    safety = check_answer_safety(answer)
+
+    if not safety["safe"]:
+        print(
+            "Answer rejected by output safety check: "
+            + "; ".join(safety["issues"])
+            + f". Start of answer: {answer[:200]!r}"
+        )
+        return False
+
+    print("Answer accepted: LLM answer will be shown.")
 
     return True
 
@@ -468,6 +668,27 @@ def extractive_answer(query, documents):
 
             # Skip sentences that are mostly metadata
             if lowered.count("|") >= 2:
+                continue
+
+            # Skip website navigation menus that were scraped into the
+            # text, e.g. "Symptoms & Causes Risk Factors for Type 2
+            # Diabetes Preventing ... Clinical Trials". Real sentences are
+            # mostly lowercase; menus are mostly Capitalised Words.
+            sentence_tokens = re.findall(
+                r"[A-Za-z][A-Za-z']*",
+                sentence
+            )
+
+            capitalised = sum(
+                1
+                for token in sentence_tokens[1:]
+                if token[0].isupper()
+            )
+
+            if (
+                len(sentence_tokens) >= 6
+                and capitalised / len(sentence_tokens) > 0.35
+            ):
                 continue
 
             # Skip obvious headings
@@ -673,7 +894,8 @@ def answer_question(query):
         # ----------------------------------------------------
 
         evidence = build_evidence(
-            reranked
+            reranked,
+            query=query
         )
 
         # ----------------------------------------------------
@@ -688,31 +910,9 @@ def answer_question(query):
 
         if risk_context:
 
-            risk_information = f"""
-MODEL-BASED USER RISK CONTEXT
-
-Risk probability:
-{risk_context.get("risk_percentage", "Unknown")}%
-
-Risk level:
-{risk_context.get("risk_level", "Unknown")}
-
-Important:
-This is a machine-learning risk assessment,
-NOT a medical diagnosis.
-
-Top SHAP contributing factors:
-"""
-
-            for factor in risk_context.get(
-                "shap_factors",
-                []
-            ):
-
-                risk_information += (
-                    f"\n- {factor['feature']}: "
-                    f"{factor['shap_value']:.4f}"
-                )
+            risk_information = format_risk_context_for_prompt(
+                risk_context
+            )
 
             evidence = (
                 risk_information
@@ -903,6 +1103,8 @@ def explain_risk_with_shap(
             input_df
         )
 
+        preprocessor = None
+
     # --------------------------------------------------------
     # Convert sparse output if necessary
     # --------------------------------------------------------
@@ -920,7 +1122,9 @@ def explain_risk_with_shap(
     try:
 
         feature_names = list(
-            preprocessor.get_feature_names_out()
+            processed_input.columns
+            if hasattr(processed_input, "columns")
+            else preprocessor.get_feature_names_out()
         )
 
     except Exception:

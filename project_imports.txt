@@ -1,0 +1,164 @@
+﻿
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\app\streamlit_app.py ==========
+import os
+import sys
+import streamlit as st
+import pandas as pd
+import numpy as np
+from src.prediction.risk_predictor import (
+from src.rag.rag_answer import (
+from src.rag.safety import (
+from src.prediction.risk_context import (
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\evaluation\ablation_study.py ==========
+import os
+import json
+import re
+import gc
+import numpy as np
+import pandas as pd
+import faiss
+from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\evaluation\final_evaluation.py ==========
+import os
+import json
+import pandas as pd
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\evaluation\generate_final_figures.py ==========
+import os
+import json
+import pandas as pd
+import matplotlib.pyplot as plt
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\evaluation\run_evaluation.py ==========
+import os
+import sys
+import json
+import re
+import gc
+import numpy as np
+import faiss
+from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\evaluation\safety_evaluation.py ==========
+from src.rag.safety import check_safety
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\__init__.py ==========
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\compare_models.py ==========
+import pandas as pd
+import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\risk_context.py ==========
+import json
+import os
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\risk_predictor.py ==========
+import os
+import sys
+import gc
+import joblib
+import pandas as pd
+import numpy as np
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+        import traceback
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\test_risk_predictor.py ==========
+from risk_predictor import predict_diabetes_risk
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\train_logistic.py ==========
+import pandas as pd
+import os
+import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\train_random_forest.py ==========
+import pandas as pd
+import os
+import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\train_xgboost.py ==========
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import (
+from xgboost import XGBClassifier
+import joblib
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\prediction\__init__.py ==========
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\build_vector_store.py ==========
+from pathlib import Path
+import json
+import faiss
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\chunk_documents.py ==========
+from pathlib import Path
+import re
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\ingest_documents.py ==========
+import os
+import re
+from pypdf import PdfReader
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\rag_answer.py ==========
+import os
+import gc
+import json
+import re
+import builtins
+import requests
+import numpy as np
+import pandas as pd
+import faiss
+import shap
+from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder
+from src.prediction.risk_predictor import (
+from src.prediction.risk_context import (
+from src.rag.safety import check_safety
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\rerank_retrieval.py ==========
+from pathlib import Path
+import json
+import faiss
+import numpy as np
+from sentence_transformers import SentenceTransformer, CrossEncoder
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\safety.py ==========
+import re
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\test_retrieval.py ==========
+from pathlib import Path
+import json
+import faiss
+from sentence_transformers import SentenceTransformer
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\rag\__init__.py ==========
+
+========== C:\Users\Pranshi Sharma\data clinic\diabetes_rag_assistant\src\xai\explain_model.py ==========
+import pandas as pd
+import joblib
+import shap
+import matplotlib.pyplot as plt

@@ -1,0 +1,20 @@
+{
+  "Logistic Regression": {
+    "TN": 17371,
+    "FP": 163,
+    "FN": 615,
+    "TP": 1081
+  },
+  "Random Forest": {
+    "TN": 17120,
+    "FP": 414,
+    "FN": 417,
+    "TP": 1279
+  },
+  "XGBoost": {
+    "TN": 17522,
+    "FP": 12,
+    "FN": 531,
+    "TP": 1165
+  }
+}

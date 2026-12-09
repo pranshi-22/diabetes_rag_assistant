@@ -183,83 +183,6 @@ def preprocess_for_model(input_df):
 
     return X_input_processed
 
-def validate_patient_input(
-    gender,
-    age,
-    hypertension,
-    heart_disease,
-    smoking_history,
-    bmi,
-    hba1c_level,
-    blood_glucose_level
-):
-    """
-    Validate patient inputs before risk prediction.
-
-    These checks are input-quality checks only. They do not
-    determine whether a person has diabetes.
-    """
-
-    valid_genders = {
-        "female",
-        "male",
-        "other"
-    }
-
-    valid_smoking = {
-        "never",
-        "current",
-        "former",
-        "ever",
-        "not current",
-        "no info"
-    }
-
-    errors = []
-
-    if gender.strip().lower() not in valid_genders:
-        errors.append(
-            "Gender must be Female, Male, or Other."
-        )
-
-    if not (18 <= float(age) <= 120):
-        errors.append(
-            "Age must be between 18 and 120."
-        )
-
-    if int(hypertension) not in (0, 1):
-        errors.append(
-            "Hypertension must be 0 or 1."
-        )
-
-    if int(heart_disease) not in (0, 1):
-        errors.append(
-            "Heart disease must be 0 or 1."
-        )
-
-    if smoking_history.strip().lower() not in valid_smoking:
-        errors.append(
-            "Invalid smoking history category."
-        )
-
-    if not (10 <= float(bmi) <= 80):
-        errors.append(
-            "BMI must be between 10 and 80."
-        )
-
-    if not (3 <= float(hba1c_level) <= 20):
-        errors.append(
-            "HbA1c level must be between 3 and 20."
-        )
-
-    if not (40 <= float(blood_glucose_level) <= 600):
-        errors.append(
-            "Blood glucose level must be between 40 and 600."
-        )
-
-    return errors
-
-
 # ============================================================
 # PREDICTION
 # ============================================================
@@ -404,6 +327,32 @@ def validate_patient_input(
     return errors
 
 
+# Ranges actually present in the training dataset. Inputs outside
+# these are accepted but the model is extrapolating.
+TRAINING_RANGES = {
+    "age": (0.08, 80.0),
+    "HbA1c level": (3.5, 9.0),
+    "blood glucose level": (80.0, 300.0),
+}
+
+
+def get_range_warnings(age, hba1c_level, blood_glucose_level):
+    values = {
+        "age": float(age),
+        "HbA1c level": float(hba1c_level),
+        "blood glucose level": float(blood_glucose_level),
+    }
+    warnings = []
+    for name, value in values.items():
+        low, high = TRAINING_RANGES[name]
+        if not (low <= value <= high):
+            warnings.append(
+                f"{name} {value:g} is outside the range the model was "
+                f"trained on ({low:g}-{high:g}); the estimate is less reliable."
+            )
+    return warnings
+
+
 def predict_diabetes_risk(
     gender,
     age,
@@ -504,11 +453,26 @@ def predict_diabetes_risk(
     # STEP 6: RETURN RESULT
     # ========================================================
 
+    warnings = get_range_warnings(
+        age=age,
+        hba1c_level=hba1c_level,
+        blood_glucose_level=blood_glucose_level,
+    )
+
+    message = (
+        f"Model-estimated diabetes risk: {risk_level} "
+        f"({probability * 100:.1f}%). This is a machine-learning "
+        "risk estimate, NOT a medical diagnosis. Please talk to a "
+        "healthcare professional for testing and advice."
+    )
+
     return {
         "prediction": prediction,
         "risk_probability": probability,
         "risk_percentage": probability * 100,
-        "risk_level": risk_level
+        "risk_level": risk_level,
+        "message": message,
+        "warnings": warnings,
     }
 
 
@@ -531,7 +495,7 @@ def main():
             heart_disease=0,
             smoking_history="never",
             bmi=27.5,
-            HbA1c_level=5.8,
+            hba1c_level=5.8,
             blood_glucose_level=120,
         )
 
