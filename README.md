@@ -4,6 +4,20 @@ A research prototype that combines **diabetes risk prediction** (Logistic Regres
 
 > **Safety disclaimer.** This is an educational and research tool. It does **not** diagnose diabetes, prescribe medicine or replace a healthcare professional. The risk score is a machine-learning estimate from a public dataset, not a clinical result. In an emergency contact your local emergency services.
 
+## Screenshots
+
+| Assistant (answers with sources) | Risk assessment form |
+|---|---|
+| ![Chat](docs/screenshots/chat.png) | ![Risk form](docs/screenshots/risk_form.png) |
+
+| Risk result with SHAP explanation | Retrieval evaluation tab |
+|---|---|
+| ![Risk result](docs/screenshots/risk_result.png) | ![Evaluation](docs/screenshots/evaluation.png) |
+
+| Safety: emergency question is not answered, user is told to seek help |
+|---|
+| ![Safety](docs/screenshots/safety.png) |
+
 ## Architecture
 
 ```mermaid

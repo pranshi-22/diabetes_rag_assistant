@@ -47,7 +47,8 @@ from src.rag.safety import (
 
 from src.prediction.risk_context import (
     build_risk_context,
-    format_risk_context_for_prompt
+    format_risk_context_for_prompt,
+    friendly_feature_name
 )
 
 
@@ -774,11 +775,13 @@ with risk_tab:
 
                 shap_rows.append(
                     {
-                        "Feature": feature,
+                        "Feature": friendly_feature_name(
+                            feature
+                        ),
                         "Contribution": direction,
-                        "SHAP Value": round(
+                        "Effect on estimate (log-odds)": round(
                             shap_value,
-                            4
+                            3
                         )
                     }
                 )
@@ -797,6 +800,13 @@ with risk_tab:
                     dataframe,
                     width="stretch",
                     hide_index=True
+                )
+
+                st.caption(
+                    "SHAP values show how each input moved this model's "
+                    "estimate (negative = lowered, positive = raised, in "
+                    "log-odds units). They describe the model's behaviour, "
+                    "not causes, and are not medical advice."
                 )
 
             else:
@@ -884,7 +894,11 @@ with evaluation_tab:
         st.dataframe(
             pd.DataFrame(rows),
             width="stretch",
-            hide_index=True
+            hide_index=True,
+            column_config={
+                column: st.column_config.NumberColumn(format="%.3f")
+                for column in ("Hit@1", "Hit@3", "Hit@5", "MRR")
+            }
         )
 
         st.caption(
