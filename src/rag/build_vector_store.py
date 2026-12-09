@@ -150,12 +150,26 @@ def main():
 
     metadata_path = VECTOR_STORE_FOLDER / "metadata.json"
 
-    if not metadata_path.exists():
-        with metadata_path.open("w", encoding="utf-8") as f:
-            json.dump(documents, f, indent=2, ensure_ascii=False)
-        print("Metadata saved successfully!")
-    else:
-        print("Existing metadata preserved.")
+    # The metadata MUST describe exactly the chunks that were just
+    # embedded, in the same order as the FAISS vectors. Keeping an old
+    # metadata.json would silently return wrong text for every result.
+    if len(documents) != index.ntotal:
+        raise RuntimeError(
+            f"Index has {index.ntotal} vectors but metadata has "
+            f"{len(documents)} chunks. Refusing to save."
+        )
+
+    if metadata_path.exists():
+        previous_path = VECTOR_STORE_FOLDER / "metadata_previous.json"
+        previous_path.write_text(
+            metadata_path.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        print(f"Old metadata backed up to {previous_path.name}")
+
+    with metadata_path.open("w", encoding="utf-8") as f:
+        json.dump(documents, f, indent=2, ensure_ascii=False)
+
+    print("Metadata saved and matches the index.")
 
     # ======================================
     # Final output

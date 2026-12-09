@@ -31,28 +31,111 @@ def clean_text(text):
 # ==========================================
 # 3. Create overlapping chunks
 # ==========================================
+#
+# all-MiniLM-L6-v2 only reads the first 256 tokens of its input, so a
+# chunk must stay below that or its tail is never embedded. About 1.25
+# tokens per word in these documents, so 150 words is about 190 tokens.
 
-def create_chunks(text, chunk_size=1000, overlap=200):
+CHUNK_WORDS = 150
+OVERLAP_WORDS = 30
 
-    words = text.split()
+_BOILERPLATE = (
+    "email updates", "last reviewed", "reviewed:", "page info",
+    "sign up for", "minor edits", "https://", "www.", "copyright",
+    "table of contents",
+    # NIDDK clinical-trial promotion (not diabetes education content)
+    "clinical trial", "clinical stud", "clinicaltrials.gov",
+    "explaining the importance", "looking for participants",
+)
+
+# Browser "print to PDF" page header/footer that lands in the middle of
+# sentences, e.g. "9/9/26, 12:25 PM Diabetes Overview - All Content - NIDDK 29/58"
+_PAGE_HEADER = re.compile(
+    r"\d{1,2}/\d{1,2}/\d{2,4},?\s+\d{1,2}:\d{2}\s*[AP]M\s+.{0,90}?\s\d{1,3}/\d{1,3}\b"
+)
+
+
+def looks_like_menu(sentence):
+    """True for scraped website menus ("Symptoms & Causes Risk Factors ...")."""
+
+    tokens = re.findall(r"[A-Za-z][A-Za-z']*", sentence)
+
+    if len(tokens) < 6:
+        return False
+
+    capitalised = sum(1 for t in tokens[1:] if t[0].isupper())
+
+    return capitalised / len(tokens) > 0.35
+
+
+def split_sentences(text):
+
+    text = re.sub(r"\s+", " ", text)
+
+    # remove page headers BEFORE splitting so they cannot cut a sentence
+    text = _PAGE_HEADER.sub(" ", text)
+
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+
+    kept = []
+
+    for sentence in sentences:
+
+        sentence = sentence.strip()
+        lowered = sentence.lower()
+
+        if not sentence:
+            continue
+
+        if looks_like_menu(sentence):
+            continue
+
+        if any(marker in lowered for marker in _BOILERPLATE):
+            continue
+
+        kept.append(sentence)
+
+    return kept
+
+
+def create_chunks(text, chunk_size=CHUNK_WORDS, overlap=OVERLAP_WORDS):
+    """
+    Group whole sentences into chunks of about `chunk_size` words.
+    Each chunk starts with the last sentence(s) of the previous one
+    (about `overlap` words) so facts are not cut in half.
+    """
+
+    sentences = split_sentences(text)
 
     chunks = []
+    current = []
+    current_words = 0
 
-    start = 0
+    for sentence in sentences:
 
-    while start < len(words):
+        n = len(sentence.split())
 
-        end = min(start + chunk_size, len(words))
+        if current and current_words + n > chunk_size:
 
-        chunk = " ".join(words[start:end])
+            chunks.append(" ".join(current))
 
-        if chunk.strip():
-            chunks.append(chunk)
+            # carry over the tail of this chunk as overlap
+            tail, tail_words = [], 0
 
-        if end == len(words):
-            break
+            for previous in reversed(current):
+                m = len(previous.split())
+                if tail_words + m > overlap:
+                    break
+                tail.insert(0, previous)
+                tail_words += m
 
-        start = end - overlap
+            current, current_words = tail, tail_words
+
+        current.append(sentence)
+        current_words += n
+
+    if current:
+        chunks.append(" ".join(current))
 
     return chunks
 
@@ -85,8 +168,8 @@ def main():
 
         chunks = create_chunks(
             cleaned_text,
-            chunk_size=500,
-            overlap=100
+            chunk_size=CHUNK_WORDS,
+            overlap=OVERLAP_WORDS
         )
 
         output_file = OUTPUT_FOLDER / f"{text_file.stem}_chunks.txt"

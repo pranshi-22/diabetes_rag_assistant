@@ -1,4 +1,5 @@
 import os
+import json
 import sys
 
 import streamlit as st
@@ -818,94 +819,98 @@ with risk_tab:
 
 with evaluation_tab:
 
-    st.subheader(
-        "System Evaluation"
-    )
+    st.subheader("Retrieval Evaluation")
 
     st.markdown(
         """
-        The retrieval system was evaluated using
-        12 diabetes-domain questions.
+        Labelled evaluation on **12 diabetes questions**. A retrieved chunk
+        counts as relevant only if it contains a fact that answers the
+        question (not just matching words).
+
+        * **Strict gold (v1):** 1-3 answer sentences per question.
+        * **Broad gold (v2):** all answer-bearing sentences found in the
+          corpus. It was written after inspecting retrieval diagnostics, so
+          it may favour the reranker. Treat the truth as somewhere between
+          the two.
         """
     )
 
-    evaluation_file = os.path.join(
-        BASE_DIR,
-        "evaluation",
-        "ablation_results.csv"
-    )
+    def load_retrieval_summary(file_name):
 
-    if os.path.exists(
-        evaluation_file
-    ):
+        path = os.path.join(BASE_DIR, "evaluation", file_name)
 
-        dataframe = pd.read_csv(
-            evaluation_file
-        )
+        if not os.path.exists(path):
+            return None
+
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)["summary"]
+        except (OSError, ValueError, KeyError):
+            return None
+
+    summaries = {
+        "Strict gold (v1)": load_retrieval_summary(
+            "retrieval_labeled_results.json"
+        ),
+        "Broad gold (v2)": load_retrieval_summary(
+            "retrieval_labeled_results_v2.json"
+        ),
+    }
+
+    rows = []
+
+    for gold_name, summary in summaries.items():
+
+        if not summary:
+            continue
+
+        for method, label in (
+            ("semantic", "Semantic (FAISS) only"),
+            ("reranked", "Semantic + CrossEncoder"),
+        ):
+            rows.append(
+                {
+                    "Gold set": gold_name,
+                    "Method": label,
+                    "Hit@1": round(summary[method]["hit@1"], 3),
+                    "Hit@3": round(summary[method]["hit@3"], 3),
+                    "Hit@5": round(summary[method]["hit@5"], 3),
+                    "MRR": round(summary[method]["mrr"], 3),
+                }
+            )
+
+    if rows:
 
         st.dataframe(
-            dataframe,
+            pd.DataFrame(rows),
             width="stretch",
             hide_index=True
         )
 
-        st.subheader(
-            "Ablation Results"
+        st.caption(
+            "Hit@k = share of questions with a relevant chunk in the top k. "
+            "MRR = mean reciprocal rank of the first relevant chunk. "
+            "Only 12 questions: one question moves a score by 8 points. "
+            "Run `python -m evaluation.retrieval_eval_labeled` (and "
+            "`--gold retrieval_gold_v2`) to regenerate."
         )
 
-        if len(dataframe) >= 2:
+        for gold_name, summary in summaries.items():
 
-            baseline = dataframe.iloc[0]
-            reranked = dataframe.iloc[1]
-
-            metric1, metric2, metric3 = st.columns(3)
-
-            with metric1:
-
-                st.metric(
-                    "Top-1 Overlap",
-                    f"{reranked['average_top1_overlap']:.4f}",
-                    f"{(
-                        reranked['average_top1_overlap']
-                        - baseline['average_top1_overlap']
-                    ):.4f}"
+            if summary and (
+                summary["reranked"]["mrr"] > summary["semantic"]["mrr"]
+            ):
+                st.info(
+                    f"{gold_name}: reranking placed relevant chunks "
+                    "higher on this small test set."
                 )
-
-            with metric2:
-
-                st.metric(
-                    "Document Overlap",
-                    f"{reranked['average_document_overlap']:.4f}",
-                    f"{(
-                        reranked['average_document_overlap']
-                        - baseline['average_document_overlap']
-                    ):.4f}"
-                )
-
-            with metric3:
-
-                st.metric(
-                    "MRR",
-                    f"{reranked['mrr']:.4f}",
-                    f"{(
-                        reranked['mrr']
-                        - baseline['mrr']
-                    ):.4f}"
-                )
-
-            st.success(
-                "Cross-encoder reranking improved "
-                "retrieval ranking compared with "
-                "semantic retrieval alone."
-            )
 
     else:
 
         st.info(
-            "Run the ablation study to generate "
-            "evaluation results."
+            "No evaluation results found. Run "
+            "`python -m evaluation.retrieval_eval_labeled` to create them."
         )
-
 
 # ============================================================
 # FOOTER

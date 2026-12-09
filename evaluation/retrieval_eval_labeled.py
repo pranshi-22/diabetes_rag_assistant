@@ -4,7 +4,8 @@ Labelled retrieval evaluation (semantic FAISS vs. semantic + CrossEncoder).
 Run from the project root (needs the FAISS index and the embedding /
 reranker models, so run it on your own machine after build_vector_store):
 
-    python -m evaluation.retrieval_eval_labeled
+    python -m evaluation.retrieval_eval_labeled                       (strict gold v1)
+    python -m evaluation.retrieval_eval_labeled --gold retrieval_gold_v2   (broader gold v2)
 
 Relevance definition
 --------------------
@@ -31,11 +32,23 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-GOLD_PATH = os.path.join(PROJECT_ROOT, "evaluation", "retrieval_gold.json")
+import argparse  # noqa: E402
+
+_parser = argparse.ArgumentParser()
+_parser.add_argument(
+    "--gold",
+    default="retrieval_gold",
+    help="gold file in evaluation/ without .json (retrieval_gold or retrieval_gold_v2)",
+)
+_args, _ = _parser.parse_known_args()
+
+GOLD_NAME = _args.gold
+SUFFIX = "" if GOLD_NAME == "retrieval_gold" else "_" + GOLD_NAME.replace("retrieval_gold_", "")
+GOLD_PATH = os.path.join(PROJECT_ROOT, "evaluation", GOLD_NAME + ".json")
 METADATA_PATH = os.path.join(
     PROJECT_ROOT, "data", "knowledge_base", "vector_store", "metadata.json"
 )
-OUT_PATH = os.path.join(PROJECT_ROOT, "evaluation", "retrieval_labeled_results.json")
+OUT_PATH = os.path.join(PROJECT_ROOT, "evaluation", f"retrieval_labeled_results{SUFFIX}.json")
 KS = (1, 3, 5)
 
 

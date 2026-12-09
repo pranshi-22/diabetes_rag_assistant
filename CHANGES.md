@@ -27,3 +27,13 @@
 ## Not done / needs your machine
 - Real Qwen3-4B generation, MiniLM/CrossEncoder retrieval, FAISS rebuild, retrieval_eval_labeled, check_chunk_lengths
 - Re-chunking decision, decision threshold for the risk model, relevance threshold for abstention
+
+## Second pass (after running on the author's laptop)
+- Qwen answers: raw Qwen3 prompt with empty think block + pre-filled <answer> tag (the `think:false` option did not stop reasoning leaking into answers); loud rejection reasons; <think> stripping
+- Prompt shortened ~7x (top-3 chunks reduced to key sentences) so a CPU laptop answers in ~15-45 s instead of timing out
+- Extractive fallback no longer returns scraped website menus
+- Chunking: sentence-aware ~150-word chunks (old chunks were 98% over the 256-token embedding limit); page headers, menus, clinical-trial promo removed
+- build_vector_store.py: metadata is always rewritten and must match the index (old version could silently keep stale metadata)
+- FAISS candidate pool 8 -> 20 for the CrossEncoder
+- New: retrieval_gold_v2.json, retrieval_diagnose.py, --gold option
+- Evaluation tab now shows the labelled retrieval results instead of the old overlap-based ablation

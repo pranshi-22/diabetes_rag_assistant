@@ -10,8 +10,8 @@ A research prototype that combines **diabetes risk prediction** (Logistic Regres
 flowchart LR
     U[User question] --> S1{Input safety check}
     S1 -- unsafe --> M[Safe response: emergency / medication / diagnosis / out-of-scope]
-    S1 -- ok --> R[FAISS retrieval top-8<br/>MiniLM embeddings]
-    R --> X[CrossEncoder rerank top-5]
+    S1 -- ok --> R[FAISS retrieval: 20 candidates<br/>MiniLM embeddings]
+    R --> X[CrossEncoder rerank, keep top-5<br/>top-3 shortened to key sentences]
     X --> P[Prompt = labelled sources + this user's risk context]
     P --> L[Qwen3-4B via Ollama]
     L --> S2{Output safety check}
@@ -51,7 +51,7 @@ python src/prediction/train_xgboost.py
 python src/prediction/test_risk_predictor.py
 ```
 
-### 2. Build the vector store (only if `diabetes_faiss.index` is missing)
+### 2. Build the vector store (needed after any change to the documents or chunking)
 
 ```powershell
 python src/rag/ingest_documents.py
@@ -83,7 +83,9 @@ Run from the project root:
 python -m evaluation.ml_evaluation                              # ML models
 python -m evaluation.safety_evaluation                          # safety (dev set)
 python -m evaluation.safety_evaluation --set safety_holdout_set # safety (held-out set)
-python -m evaluation.retrieval_eval_labeled                     # labelled retrieval metrics
+python -m evaluation.retrieval_eval_labeled                     # retrieval, strict gold (v1)
+python -m evaluation.retrieval_eval_labeled --gold retrieval_gold_v2   # retrieval, broad gold (v2)
+python -m evaluation.retrieval_diagnose                         # per-question ranks and failures
 python -m src.rag.check_chunk_lengths                           # chunk vs embedding limit
 ```
 
@@ -122,12 +124,35 @@ The 100% rows were tuned on those exact queries and **do not estimate real-world
 
 ### Retrieval
 
-The earlier ablation (`evaluation/ablation_study.py`) defines relevance as the share of query words found in a chunk. That is a rough proxy, not true relevance, and uses 12 questions, so its "improvement" figures should not be over-interpreted. `evaluation/retrieval_eval_labeled.py` replaces it with a gold set of answer-bearing facts (Hit@k, Precision@k, Recall@k, MRR). **Not yet run: it needs the embedding and reranker models, so run it on your machine and add the numbers here.**
+**Chunking.** The original 500-word chunks were far longer than the embedding model's 256-token limit: `check_chunk_lengths` showed 47 of 48 chunks over the limit, so on average only about 42% of each chunk was embedded. Documents are now split into whole-sentence chunks of about 150 words (30-word overlap): 138 chunks, all within the limit. Website menus, page headers/footers and clinical-trial promotion text are removed before chunking.
+
+**Candidate pool.** FAISS now hands 20 candidates (not 8) to the CrossEncoder. With the smaller chunks, the relevant chunk was at FAISS rank 12, 15 and 13 for three of the 12 questions, so a pool of 8 would have missed it.
+
+**Labelled results** (12 questions; relevant = the chunk contains a fact that answers the question; `evaluation/retrieval_gold*.json`):
+
+| Gold set | Method | Hit@1 | Hit@3 | MRR |
+|---|---|---|---|---|
+| Strict (v1) | Semantic only | 0.417 | 0.583 | 0.529 |
+| Strict (v1) | Semantic + CrossEncoder | 0.500 | 0.833 | 0.662 |
+| Broad (v2) | Semantic only | 0.583 | 1.000 | 0.792 |
+| Broad (v2) | Semantic + CrossEncoder | 0.917 | 1.000 | 0.944 |
+
+How to read this honestly:
+- The CrossEncoder improves ranking on both gold sets. This is the reranking ablation.
+- **Strict v1** lists only 1-3 answer sentences per question, so it marks some correct chunks as wrong. **Broad v2** lists every answer-bearing sentence found in the corpus, but it was written after inspecting retrieval diagnostics, so it may favour the reranker. The true quality lies between the two.
+- Hit@3 matters most in practice, because the answer model sees the top 3 chunks.
+- On the strict gold, re-chunking did **not** clearly improve scores compared with the original 500-word chunks (reranked MRR 0.778 before, 0.662 after), but those numbers are not comparable: a 500-word chunk is far more likely to contain an answer sentence. The re-chunking is justified by the embedding-truncation finding, not by these scores.
+- Only 12 questions: one question changes a score by 8 points. A larger set labelled by someone other than the author is still needed.
+- The older `ablation_study.py` measures relevance as query-word overlap on the previous chunking. It is kept for reference but superseded by the labelled evaluation above.
+
+### Answer generation
+
+Qwen3-4B runs locally through Ollama. The prompt is built in Qwen3's own format with an empty thinking block and a pre-filled `<answer>` tag, because the `think: false` option did not stop the model from writing its reasoning into the answer on the author's setup. Answers are checked (reasoning phrases, dose instructions, diagnoses) and replaced by an extractive answer quoted from the sources when they fail. On an 8 GB Intel laptop, observed answer times were roughly 15-45 seconds. A manual check of several questions found the answers consistent with the sources; a systematic faithfulness evaluation has not been done.
 
 ## Known limitations
 
-- Knowledge base is small (48 chunks; 45 from NIDDK, 3 from CDC) and says little about specific medicines, so many medication questions cannot be answered from it.
-- Chunks are 500 words; MiniLM-L6 reads about 256 tokens, so part of each chunk may not be embedded. Run `check_chunk_lengths` and consider re-chunking.
+- Knowledge base is small (138 chunks; 132 from NIDDK, 6 from CDC). It explains metformin and oral/injectable medicine types in general terms but, by design, gives no doses or personal medication advice.
+- Retrieval evaluation uses 12 questions and two hand-written gold sets (see above); no faithfulness or answer-quality benchmark yet.
 - No relevance threshold: the system retrieves top-k for every on-topic query and relies on the prompt to abstain. Raw CrossEncoder scores can be negative even for relevant chunks, so a threshold needs calibration.
 - No automated answer-faithfulness evaluation yet.
 - Single dataset, no external validation, no fairness analysis (gender appears as a model feature).

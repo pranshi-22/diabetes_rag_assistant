@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "question": "What does diabetes mean?",
+    "relevant_phrases": [
+      "diabetes is a disease that occurs when your blood glucose, also called blood sugar, is too high"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "What are common symptoms of diabetes?",
+    "relevant_phrases": [
+      "urinate more often",
+      "feeling very thirsty",
+      "being thirstier than usual"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "What are the different types of diabetes?",
+    "relevant_phrases": [
+      "there are three main types of diabetes",
+      "the most common types of diabetes are type 1, type 2, and gestational diabetes"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "What is HbA1c?",
+    "relevant_phrases": [
+      "the a1c test is a blood test that provides your average levels of blood glucose over the last 3 months",
+      "other names for the a1c test are hemoglobin a1c"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What is blood glucose?",
+    "relevant_phrases": [
+      "blood glucose, also called blood sugar",
+      "insulin is a hormone that helps blood glucose get into the body's cells to be used as energy"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "What are risk factors for type 2 diabetes?",
+    "relevant_phrases": [
+      "more likely to develop type 2 diabetes if you have risk factors",
+      "risk factors for type 2 diabetes your chances of developing type 2 diabetes depend on a combination of risk factors",
+      "people are more likely to develop type 2 diabetes if they have overweight, obesity, or a large waist size",
+      "if you have prediabetes, you have a higher risk of developing type 2 diabetes in the future"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "How can type 2 diabetes be prevented?",
+    "relevant_phrases": [
+      "delay or prevent type 2 diabetes by knowing the risk factors and taking steps toward a healthier lifestyle",
+      "prediabetes and type 2 diabetes can be prevented with lifestyle changes",
+      "you may be able to prevent type 2 diabetes by maintaining a healthy weight and being physically active",
+      "acting on the factors you can change may help delay or prevent type 2 diabetes",
+      "type 2 diabetes can be delayed or even prevented"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "What are some ways to manage diabetes?",
+    "relevant_phrases": [
+      "health care team to create a diabetes care plan that works for you",
+      "taking steps to prevent or manage diabetes",
+      "being physically active can help you manage your diabetes",
+      "create a healthy meal plan",
+      "healthy meal plans for people who have diabetes",
+      "checking your blood glucose level at home can help you manage your diabetes"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "What are common diabetes medicines?",
+    "relevant_phrases": [
+      "taking diabetes medicines is often part of managing diabetes",
+      "most people with type 2 diabetes start with metformin pills",
+      "you can take many diabetes medicines by mouth",
+      "other oral medicines act in different ways to lower blood glucose levels"
+    ],
+    "note": "v2: the knowledge base DOES cover oral medicines and metformin; v1 gold for this question was too narrow."
+  },
+  {
+    "id": 10,
+    "question": "What is insulin?",
+    "relevant_phrases": [
+      "insulin is a hormone made by the pancreas that helps glucose get into your cells to be used for energy",
+      "insulin is a hormone that helps blood glucose get into the body's cells to be used as energy"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "What happens when blood glucose is too low?",
+    "relevant_phrases": [
+      "when your blood glucose level is too low, it is called hypoglycemia"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "Can diabetes cause health problems?",
+    "relevant_phrases": [
+      "diabetes raises the risk for damage to the eyes, kidneys, nerves, and heart",
+      "over time, that can cause serious health problems, such as heart disease, vision loss, and kidney disease",
+      "diabetes can cause serious health problems, such as heart disease, stroke, and eye and foot problems"
+    ]
+  }
+]

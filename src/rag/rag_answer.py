@@ -86,7 +86,10 @@ OLLAMA_KEEP_ALIVE = os.environ.get("OLLAMA_KEEP_ALIVE", "10m")
 # SETTINGS
 # ============================================================
 
-RETRIEVE_TOP_K = 8
+# Candidates pulled from FAISS and handed to the CrossEncoder. With many
+# small chunks the right one is often not in the first 8 semantic hits, so
+# the reranker gets a bigger pool and then keeps only RERANK_TOP_K.
+RETRIEVE_TOP_K = 20
 RERANK_TOP_K = 5
 
 MAX_GENERATION_TOKENS = 200
