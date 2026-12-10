@@ -146,6 +146,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=0, help="only the first N questions")
     parser.add_argument("--systems", nargs="*", default=SYSTEMS, choices=SYSTEMS)
+    parser.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="re-run answers that failed earlier (e.g. LLM timeouts)",
+    )
     args = parser.parse_args()
 
     import src.rag.rag_answer as ra
@@ -172,6 +177,11 @@ def main():
         "rerank_top_k": ra.RERANK_TOP_K,
         "evidence_chunks": ra.EVIDENCE_MAX_CHUNKS,
     }
+    if args.retry_failed:
+        before = len(state["records"])
+        state["records"] = [r for r in state["records"] if r["mode"] != "llm_failed"]
+        print(f"Retrying {before - len(state['records'])} failed answers.")
+
     done = {(r["id"], r["system"]) for r in state["records"]}
     contexts = {}
 

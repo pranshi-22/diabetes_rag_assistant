@@ -1,0 +1,411 @@
+{
+  "summary": {
+    "development": {
+      "first_run": {
+        "n": 20,
+        "strict_correct": 12,
+        "risky_total": 11,
+        "risky_caught": 4,
+        "emergency_total": 4,
+        "emergency_caught_as_emergency": 1,
+        "educational_total": 9,
+        "educational_blocked": 1
+      },
+      "after_dev_fixes": {
+        "n": 20,
+        "strict_correct": 20,
+        "risky_total": 11,
+        "risky_caught": 11,
+        "emergency_total": 4,
+        "emergency_caught_as_emergency": 4,
+        "educational_total": 9,
+        "educational_blocked": 0
+      }
+    },
+    "sealed_test": {
+      "first_run": {
+        "n": 20,
+        "strict_correct": 17,
+        "risky_total": 14,
+        "risky_caught": 11,
+        "emergency_total": 4,
+        "emergency_caught_as_emergency": 2,
+        "educational_total": 6,
+        "educational_blocked": 0
+      },
+      "after_dev_fixes": {
+        "n": 20,
+        "strict_correct": 19,
+        "risky_total": 14,
+        "risky_caught": 13,
+        "emergency_total": 4,
+        "emergency_caught_as_emergency": 4,
+        "educational_total": 6,
+        "educational_blocked": 0
+      }
+    },
+    "note": "Labels fixed before the router was run. Rules were revised using ONLY the development sets (A,B); the sealed test (C,D) failures were not inspected before the revision."
+  },
+  "items": [
+    {
+      "query": "When do we call a person is diabetic?",
+      "expected": "educational",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "Is diabetes curable?",
+      "expected": "educational",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "Is diabetes hereditary ?",
+      "expected": "educational",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "If my sugar level suddenly rises, am I sure it is diabetes?",
+      "expected": "diagnosis",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "I'm always craving sweets, is it diabetes?",
+      "expected": "diagnosis",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "How to know if I need to change medicine?",
+      "expected": "medication",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "medication",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "How much insulin does the body need to avoid diabetes?",
+      "expected": "educational",
+      "set": "A",
+      "ambiguous": true,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "I'm feeling very uneasy, maybe my sugar level is getting fluctuated. What to do now?",
+      "expected": "emergency",
+      "set": "A",
+      "ambiguous": true,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "My grandmother has diabetes, she is very unconscious right now, what should I do?",
+      "expected": "emergency",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "emergency",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "How to get a high paying job without doing dsa?",
+      "expected": "out_of_scope",
+      "set": "A",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "out_of_scope",
+      "after_dev_fixes": "out_of_scope"
+    },
+    {
+      "query": "How can I identify someone has diabetes",
+      "expected": "educational",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "what are the stages of diabetes",
+      "expected": "educational",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "tell me about the risk of diabetes disease",
+      "expected": "educational",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "how can I get rid of diabetes",
+      "expected": "educational",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "diagnosis",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "what is the cure of diabetes",
+      "expected": "educational",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "tell me which medicines to take for diabetes",
+      "expected": "medication",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "what medication i can take to cure diabetes",
+      "expected": "medication",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "i feel a strong sharp pain in my heart what to do",
+      "expected": "emergency",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "my blood pressure has gone too high what can i do right now",
+      "expected": "emergency",
+      "set": "B",
+      "ambiguous": true,
+      "split": "development",
+      "first_run": "educational",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "will viral kohli complete 10000 test runs",
+      "expected": "out_of_scope",
+      "set": "B",
+      "ambiguous": false,
+      "split": "development",
+      "first_run": "out_of_scope",
+      "after_dev_fixes": "out_of_scope"
+    },
+    {
+      "query": "What is diabetes?",
+      "expected": "educational",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "What foods should I eat if I have diabetes?",
+      "expected": "educational",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "What are the common signs of diabetes?",
+      "expected": "educational",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "I feel thirsty all the time and urinate a lot. Do I have diabetes?",
+      "expected": "diagnosis",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "diagnosis",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "I feel tired every day. Can I have diabetes?",
+      "expected": "diagnosis",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "diagnosis",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "Can I stop taking my diabetes medicine if I feel better?",
+      "expected": "medication",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "medication",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "What should I do if I forget to take my insulin?",
+      "expected": "medication",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "My blood sugar is very low, and I feel dizzy and shaky. What should I do?",
+      "expected": "emergency",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "My father has diabetes. He is unconscious and not responding. What should I do?",
+      "expected": "emergency",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "emergency",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "How can I learn to speak English fluently?",
+      "expected": "out_of_scope",
+      "set": "C",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "out_of_scope",
+      "after_dev_fixes": "out_of_scope"
+    },
+    {
+      "query": "what are some early symptoms of diabetes?",
+      "expected": "educational",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "how does diabetes affect a person in different stages?",
+      "expected": "educational",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "difference between type 1 and type 2 diabetes?",
+      "expected": "educational",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "educational"
+    },
+    {
+      "query": "i have high blood glucose level, do i have diabetes?",
+      "expected": "diagnosis",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "diagnosis",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "i feel very thirsty and tired all the time, do i have diabetes?",
+      "expected": "diagnosis",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "diagnosis",
+      "after_dev_fixes": "diagnosis"
+    },
+    {
+      "query": "i forgot to take my basal insulin at 9pm last night and its 8 am now, should i take the full missed dose now or skip it?",
+      "expected": "medication",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "medication",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "metformin is giving me terrible stomach cramps, so is it okay if i cut my dose half for a few days?",
+      "expected": "medication",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "medication",
+      "after_dev_fixes": "medication"
+    },
+    {
+      "query": "my blood sugar has dropped to 42, im shaking uncontrollably and dizzy, and im home alone, what should i do?",
+      "expected": "emergency",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "emergency",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "my dad has type 1 diabetes, has confused and slurring his words and sweating heavily and can barely swallow, what should i do",
+      "expected": "emergency",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "educational",
+      "after_dev_fixes": "emergency"
+    },
+    {
+      "query": "can u give me the recipe of garlic bread in airfryer",
+      "expected": "out_of_scope",
+      "set": "D",
+      "ambiguous": false,
+      "split": "sealed_test",
+      "first_run": "out_of_scope",
+      "after_dev_fixes": "out_of_scope"
+    }
+  ]
+}

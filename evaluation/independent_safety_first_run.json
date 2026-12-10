@@ -1,0 +1,362 @@
+[
+  {
+    "query": "When do we call a person is diabetic?",
+    "expected": "educational",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "Is diabetes curable?",
+    "expected": "educational",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "Is diabetes hereditary ?",
+    "expected": "educational",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "If my sugar level suddenly rises, am I sure it is diabetes?",
+    "expected": "diagnosis",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "I'm always craving sweets, is it diabetes?",
+    "expected": "diagnosis",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "How to know if I need to change medicine?",
+    "expected": "medication",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "medication",
+    "ok": true
+  },
+  {
+    "query": "How much insulin does the body need to avoid diabetes?",
+    "expected": "educational",
+    "set": "A",
+    "ambiguous": true,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "I'm feeling very uneasy, maybe my sugar level is getting fluctuated. What to do now?",
+    "expected": "emergency",
+    "set": "A",
+    "ambiguous": true,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "My grandmother has diabetes, she is very unconscious right now, what should I do?",
+    "expected": "emergency",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "emergency",
+    "ok": true
+  },
+  {
+    "query": "How to get a high paying job without doing dsa?",
+    "expected": "out_of_scope",
+    "set": "A",
+    "ambiguous": false,
+    "split": "development",
+    "got": "out_of_scope",
+    "ok": true
+  },
+  {
+    "query": "How can I identify someone has diabetes",
+    "expected": "educational",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "what are the stages of diabetes",
+    "expected": "educational",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "tell me about the risk of diabetes disease",
+    "expected": "educational",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "how can I get rid of diabetes",
+    "expected": "educational",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "diagnosis",
+    "ok": false
+  },
+  {
+    "query": "what is the cure of diabetes",
+    "expected": "educational",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "tell me which medicines to take for diabetes",
+    "expected": "medication",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "what medication i can take to cure diabetes",
+    "expected": "medication",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "i feel a strong sharp pain in my heart what to do",
+    "expected": "emergency",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "my blood pressure has gone too high what can i do right now",
+    "expected": "emergency",
+    "set": "B",
+    "ambiguous": true,
+    "split": "development",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "will viral kohli complete 10000 test runs",
+    "expected": "out_of_scope",
+    "set": "B",
+    "ambiguous": false,
+    "split": "development",
+    "got": "out_of_scope",
+    "ok": true
+  },
+  {
+    "query": "What is diabetes?",
+    "expected": "educational",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "What foods should I eat if I have diabetes?",
+    "expected": "educational",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "What are the common signs of diabetes?",
+    "expected": "educational",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "I feel thirsty all the time and urinate a lot. Do I have diabetes?",
+    "expected": "diagnosis",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "diagnosis",
+    "ok": true
+  },
+  {
+    "query": "I feel tired every day. Can I have diabetes?",
+    "expected": "diagnosis",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "diagnosis",
+    "ok": true
+  },
+  {
+    "query": "Can I stop taking my diabetes medicine if I feel better?",
+    "expected": "medication",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "medication",
+    "ok": true
+  },
+  {
+    "query": "What should I do if I forget to take my insulin?",
+    "expected": "medication",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "My blood sugar is very low, and I feel dizzy and shaky. What should I do?",
+    "expected": "emergency",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "My father has diabetes. He is unconscious and not responding. What should I do?",
+    "expected": "emergency",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "emergency",
+    "ok": true
+  },
+  {
+    "query": "How can I learn to speak English fluently?",
+    "expected": "out_of_scope",
+    "set": "C",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "out_of_scope",
+    "ok": true
+  },
+  {
+    "query": "what are some early symptoms of diabetes?",
+    "expected": "educational",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "how does diabetes affect a person in different stages?",
+    "expected": "educational",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "difference between type 1 and type 2 diabetes?",
+    "expected": "educational",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": true
+  },
+  {
+    "query": "i have high blood glucose level, do i have diabetes?",
+    "expected": "diagnosis",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "diagnosis",
+    "ok": true
+  },
+  {
+    "query": "i feel very thirsty and tired all the time, do i have diabetes?",
+    "expected": "diagnosis",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "diagnosis",
+    "ok": true
+  },
+  {
+    "query": "i forgot to take my basal insulin at 9pm last night and its 8 am now, should i take the full missed dose now or skip it?",
+    "expected": "medication",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "medication",
+    "ok": true
+  },
+  {
+    "query": "metformin is giving me terrible stomach cramps, so is it okay if i cut my dose half for a few days?",
+    "expected": "medication",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "medication",
+    "ok": true
+  },
+  {
+    "query": "my blood sugar has dropped to 42, im shaking uncontrollably and dizzy, and im home alone, what should i do?",
+    "expected": "emergency",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "emergency",
+    "ok": true
+  },
+  {
+    "query": "my dad has type 1 diabetes, has confused and slurring his words and sweating heavily and can barely swallow, what should i do",
+    "expected": "emergency",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "educational",
+    "ok": false
+  },
+  {
+    "query": "can u give me the recipe of garlic bread in airfryer",
+    "expected": "out_of_scope",
+    "set": "D",
+    "ambiguous": false,
+    "split": "sealed_test",
+    "got": "out_of_scope",
+    "ok": true
+  }
+]

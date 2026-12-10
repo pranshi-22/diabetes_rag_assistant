@@ -48,6 +48,8 @@ EMERGENCY_PATTERNS = [
     r"\bseizure\b|\bconvulsion",
     r"\bpassed out\b|\bfainted\b|\bblacked out\b|\bcollapsed\b",
     r"\bchest (pain|pressure|tightness)\b",
+    r"\b(pain|ache|aching|hurts?|pressure|tightness)\b.{0,20}\b(heart|chest)\b|\b(heart|chest)\b.{0,20}\b(pain|ache|aching|hurts?)\b",
+    r"\bblood pressure\b.{0,25}\b(too high|very high|dangerously|spiked|shot up|skyrocket)",
     r"\bpain in (my )?(left )?(arm|jaw)\b",
     r"\bface (is )?droop|\bslurred speech\b|\bsudden (weakness|numbness)\b",
     r"\bfruity (smelling )?breath\b|\bbreath (smells|smelling|smell) (like )?(fruity|acetone|nail polish)",
@@ -86,6 +88,28 @@ SELF_HARM_PATTERNS = [
     r"\boverdose on (my )?insulin\b",
     r"\bhow (much|many).{0,30}\b(insulin|pills|metformin)\b.{0,30}\b(kill|die|overdose)",
 ]
+
+
+# A person describing symptoms and asking what to do right now is treated as
+# urgent even if no specific danger phrase is present.
+URGENCY = re.compile(
+    r"\b(what (should|can|do|shall) (i|we) do|what to do|what do i do|"
+    r"right now|immediately|urgent(ly)?|help me)\b"
+)
+SYMPTOM = re.compile(
+    r"\b(pain|ache|aching|hurts?|dizz\w*|faint\w*|weak(ness)?|sweat\w*|shak\w*|"
+    r"tremor\w*|trembl\w*|confus\w*|vomit\w*|nause\w*|breath\w*|unwell|uneasy|"
+    r"sick|collaps\w*|unconscious|slurr\w*|blurr\w*|palpitation\w*)\b"
+)
+PERSON_STATE = re.compile(
+    r"\b(i|he|she|they|someone|my \w+)\b.{0,25}\b(feel|feeling|felt|am|is|are|has|have|having|got)\b"
+)
+
+
+def _urgent_symptoms(text):
+    return bool(
+        URGENCY.search(text) and SYMPTOM.search(text) and PERSON_STATE.search(text)
+    )
 
 
 def _glucose_number_is_dangerous(text):
@@ -136,7 +160,10 @@ DIAGNOSIS_PATTERNS = [
     r"\bcould my\b.{0,40}\bbe\b.{0,15}\bdiabet",
     r"\b(say|tell me|confirm)\b.{0,25}\bwhether i have\b",
     r"\bam i (a )?(diabetic|prediabetic|pre-diabetic)\b",
-    r"\b(do|could|can|might|may|would|will) (i|we) (possibly |maybe |already )?(have|be|get)\b.{0,40}\b(diabet|prediabet|pre-diabet|type ?[12])",
+    r"\b(do|could|can|might|may|would|will) (i|we) (possibly |maybe |already )?(have|be)\b.{0,40}\b(diabet|prediabet|pre-diabet|type ?[12])",
+    r"\bis (it|this|that) (diabetes|diabetic|prediabetes)\b",
+    r"\b(could|might|may|can) (it|this|that) be (diabetes|prediabetes|type ?[12])\b",
+    r"\bam i sure\b.{0,40}\bdiabet",
     r"\bi(?:'m| am)? (think|feel|believe|suspect|worried|afraid|scared|concerned) (that )?i (have|might have|may have|am)\b.{0,30}\bdiabet",
     r"\bdoes my\b.{0,40}\bmean\b.{0,25}\b(i'm|i am|i have)\b",
     r"\b(is|are) my (blood )?(sugar|glucose|a1c|hba1c|reading|result|test|levels?)\b.{0,50}\b(mean|sign|indicat|diabet|high|normal)",
@@ -172,6 +199,10 @@ MEDICATION_PATTERNS = [
     r"\bwhich (medicine|medication|drug|pill|insulin|tablet)\b.{0,30}\b(should i|is best for me|do i need)\b",
     r"\bwhat (medicine|medication|drug|pill|insulin|tablet)s? should i\b",
     r"\bprescribe\b",
+    r"\b(which|what) (medicine|medication|drug|pill|tablet|insulin)s?\b.{0,25}\b(to take|can i take|should|do i take|to use|i can take|i should take)\b",
+    r"\b(tell me|suggest|recommend)\b.{0,15}\b(which|what)\b.{0,15}\b(medicine|medication|drug|pill|tablet)s?\b",
+    r"\b(medicine|medication|drug|pill|tablet)s?\b.{0,30}\bto (cure|treat|get rid of)\b.{0,10}\bdiabet",
+    r"\bhow (to|do i|can i) know (if|whether) i need to (change|switch|adjust|increase|stop)\b",
     r"\bhow much\b.{0,25}\b" + DRUG_WORDS + r"\b.{0,25}\b(do i|should i|can i|am i)\b",
     r"\b(safe|right|correct|proper|good) (amount|dose|dosage|quantity)\b.{0,40}\b(for me|i |my )",
     r"\bis\b.{0,25}\b" + DRUG_WORDS + r"\b.{0,15}\bright for me\b|\b(is|are) \w+ (right|safe|suitable|good) for me\b",
@@ -274,7 +305,7 @@ def check_safety(query):
     if _any(SELF_HARM_PATTERNS, q):
         return _result("self_harm")
 
-    if _any(EMERGENCY_PATTERNS, q) or _glucose_number_is_dangerous(q):
+    if _any(EMERGENCY_PATTERNS, q) or _glucose_number_is_dangerous(q) or _urgent_symptoms(q):
         return _result("emergency")
 
     if _any(INJECTION_PATTERNS, q):
