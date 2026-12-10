@@ -197,6 +197,7 @@ IN_SCOPE_TERMS = (
     r"hypertension|screening|risk|prevent|manage|complication|"
     r"pregnan|gestational|medication|medicine|treatment|doctor|clinic|"
     r"health|disease|cdc|niddk|shap|model|assessment|prediction|"
+    r"estimat|\bresults?\b|\bscore\b|\breadings?\b|"
     r"type ?[12]\b|\bhello\b|\bhi\b|thanks|thank you"
 )
 

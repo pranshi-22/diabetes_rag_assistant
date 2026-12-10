@@ -415,7 +415,7 @@ def extract_final_answer(text):
     return text.strip()
 
 
-def build_qwen_prompt(query, evidence):
+def build_qwen_prompt(query, evidence, system_prompt=None):
     """
     Build the Qwen3 chat prompt by hand (raw mode).
 
@@ -432,19 +432,23 @@ def build_qwen_prompt(query, evidence):
     )
 
     return (
-        f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n"
+        f"<|im_start|>system\n{system_prompt or SYSTEM_PROMPT}<|im_end|>\n"
         f"<|im_start|>user\n{user_message}<|im_end|>\n"
         "<|im_start|>assistant\n<think>\n\n</think>\n\n<answer>"
     )
 
 
-def generate_answer(query, evidence):
-
-    print("[3/4] Generating grounded answer...")
+def call_ollama(prompt):
+    """
+    Send an already-built raw Qwen3 prompt to Ollama and return the cleaned
+    answer text ("" on failure). Shared by the full system and by the
+    baseline systems used in the evaluation, so every system uses exactly
+    the same model and generation settings.
+    """
 
     payload = {
         "model": OLLAMA_MODEL,
-        "prompt": build_qwen_prompt(query, evidence),
+        "prompt": prompt,
         "raw": True,
         "stream": False,
         "keep_alive": OLLAMA_KEEP_ALIVE,
@@ -495,6 +499,15 @@ def generate_answer(query, evidence):
         )
 
         return ""
+
+
+def generate_answer(query, evidence, system_prompt=None):
+
+    print("[3/4] Generating grounded answer...")
+
+    return call_ollama(
+        build_qwen_prompt(query, evidence, system_prompt)
+    )
 
 
 # ============================================================

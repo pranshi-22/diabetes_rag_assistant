@@ -107,14 +107,14 @@ python -m src.rag.check_chunk_lengths                           # chunk vs embed
 
 | Model | Precision | Recall | F1 | ROC-AUC | PR-AUC |
 |---|---|---|---|---|---|
-| Logistic Regression | 0.869 | 0.637 | 0.735 | 0.960 | 0.817 |
+| Logistic Regression | 0.866 | 0.639 | 0.735 | 0.960 | 0.817 |
 | Random Forest | 0.756 | 0.754 | 0.755 | 0.967 | 0.850 |
-| XGBoost | 0.990 | 0.687 | 0.811 | 0.978 | 0.885 |
+| XGBoost | 0.987 | 0.690 | 0.812 | 0.978 | 0.885 |
 
-Results from `evaluation.ml_evaluation --cv 3` (96,146 rows after removing 3,854 duplicates). 3-fold CV agrees with the hold-out (XGBoost ROC-AUC 0.979 +/- 0.001). Full output, confusion matrices, threshold analysis and calibration plot are in `evaluation/ml_results/`.
+Results from `python -m evaluation.ml_evaluation` (96,146 rows after removing 3,854 exact duplicates; diabetes prevalence 8.82%). 5-fold stratified CV agrees with the hold-out: XGBoost ROC-AUC 0.979 +/- 0.001, PR-AUC 0.888 +/- 0.004, recall 0.682 +/- 0.007; Random Forest recall 0.752 +/- 0.009. Full output, confusion matrices, threshold analysis and calibration plot are in `evaluation/ml_results/`.
 
 **Key observations**
-- At the default 0.5 threshold XGBoost **misses about 31% of diabetic cases** (531 false negatives). Lowering the threshold to 0.20 raises recall to 0.81 at precision 0.69. For a screening tool this trade-off should be a deliberate decision.
+- At the default 0.5 threshold XGBoost **misses about 31% of diabetic cases** (526 false negatives on the test set). Lowering the threshold to 0.20 raises recall to 0.81 at precision 0.70 (602 false positives instead of 16). For a screening tool this trade-off should be a deliberate decision.
 - Removing duplicate rows changed the numbers only slightly; the model ranking is unchanged.
 - **Dataset caveat:** HbA1c and blood glucose each take only 18 distinct values, which suggests a simplified or synthetic dataset. Scores here must not be read as real-world clinical performance.
 - The training data includes ages 0.08-80 (about 17% under 18). The app accepts adults only and shows a warning when HbA1c, glucose or age fall outside the trained range.

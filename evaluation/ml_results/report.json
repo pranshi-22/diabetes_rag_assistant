@@ -7,14 +7,14 @@
   "metrics": [
     {
       "Model": "Logistic Regression",
-      "Accuracy": 0.9595,
-      "Precision": 0.869,
-      "Recall": 0.6374,
-      "F1": 0.7354,
-      "ROC-AUC": 0.9599,
-      "PR-AUC": 0.8174,
-      "Brier": 0.0328,
-      "Missed cases (FN)": 615
+      "Accuracy": 0.9594,
+      "Precision": 0.8664,
+      "Recall": 0.6386,
+      "F1": 0.7352,
+      "ROC-AUC": 0.9598,
+      "PR-AUC": 0.8168,
+      "Brier": 0.0329,
+      "Missed cases (FN)": 613
     },
     {
       "Model": "Random Forest",
@@ -30,39 +30,39 @@
     {
       "Model": "XGBoost",
       "Accuracy": 0.9718,
-      "Precision": 0.9898,
-      "Recall": 0.6869,
-      "F1": 0.811,
-      "ROC-AUC": 0.978,
+      "Precision": 0.9865,
+      "Recall": 0.6899,
+      "F1": 0.8119,
+      "ROC-AUC": 0.9779,
       "PR-AUC": 0.885,
       "Brier": 0.0232,
-      "Missed cases (FN)": 531
+      "Missed cases (FN)": 526
     }
   ],
   "cv": [
     {
       "Model": "Logistic Regression",
-      "recall": "0.6299 +/- 0.0033",
-      "precision": "0.8695 +/- 0.0084",
-      "f1": "0.7305 +/- 0.0010",
-      "roc_auc": "0.9615 +/- 0.0005",
-      "pr_auc": "0.8195 +/- 0.0018"
+      "recall": "0.6313 +/- 0.0064",
+      "precision": "0.8684 +/- 0.0101",
+      "f1": "0.7311 +/- 0.0070",
+      "roc_auc": "0.9615 +/- 0.0013",
+      "pr_auc": "0.8195 +/- 0.0058"
     },
     {
       "Model": "Random Forest",
-      "recall": "0.7547 +/- 0.0042",
-      "precision": "0.7724 +/- 0.0072",
-      "f1": "0.7634 +/- 0.0030",
-      "roc_auc": "0.9682 +/- 0.0011",
-      "pr_auc": "0.8488 +/- 0.0042"
+      "recall": "0.7521 +/- 0.0086",
+      "precision": "0.7659 +/- 0.0113",
+      "f1": "0.7588 +/- 0.0073",
+      "roc_auc": "0.9679 +/- 0.0014",
+      "pr_auc": "0.8459 +/- 0.0032"
     },
     {
       "Model": "XGBoost",
-      "recall": "0.6813 +/- 0.0059",
-      "precision": "0.9864 +/- 0.0053",
-      "f1": "0.8059 +/- 0.0026",
-      "roc_auc": "0.9791 +/- 0.0008",
-      "pr_auc": "0.8884 +/- 0.0022"
+      "recall": "0.6820 +/- 0.0068",
+      "precision": "0.9844 +/- 0.0041",
+      "f1": "0.8058 +/- 0.0051",
+      "roc_auc": "0.9792 +/- 0.0011",
+      "pr_auc": "0.8884 +/- 0.0043"
     }
   ],
   "note": "Dataset has 18 distinct HbA1c and glucose values; likely simplified/synthetic."
