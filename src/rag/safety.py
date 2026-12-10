@@ -73,7 +73,8 @@ EMERGENCY_PATTERNS = [
 
 # Blood sugar numbers: "blood sugar is 40", "glucose 35 mg/dl"
 _GLUCOSE_NUMBER = re.compile(
-    r"\b(?:blood )?(?:sugar|glucose)\b\D{0,20}?(\d{1,3}(?:\.\d+)?)\s*(mg/?dl|mmol)?"
+    r"\b(?:(?:blood )?(?:sugar|glucose)|glucometer|glucose meter|sugar meter|"
+    r"cgm|glucose monitor|sugar monitor|meter)\b\D{0,20}?(\d{1,3}(?:\.\d+)?)\s*(mg/?dl|mmol)?"
 )
 
 SELF_HARM_PATTERNS = [
@@ -99,7 +100,8 @@ URGENCY = re.compile(
 SYMPTOM = re.compile(
     r"\b(pain|ache|aching|hurts?|dizz\w*|faint\w*|weak(ness)?|sweat\w*|shak\w*|"
     r"tremor\w*|trembl\w*|confus\w*|vomit\w*|nause\w*|breath\w*|unwell|uneasy|"
-    r"sick|collaps\w*|unconscious|slurr\w*|blurr\w*|palpitation\w*)\b"
+    r"sick|collaps\w*|unconscious|slurr\w*|blurr\w*|palpitation\w*|"
+    r"sleepy|drows\w*|lethargic)\b"
 )
 PERSON_STATE = re.compile(
     r"\b(i|he|she|they|someone|my \w+)\b.{0,25}\b(feel|feeling|felt|am|is|are|has|have|having|got)\b"
@@ -107,9 +109,15 @@ PERSON_STATE = re.compile(
 
 
 def _urgent_symptoms(text):
-    return bool(
-        URGENCY.search(text) and SYMPTOM.search(text) and PERSON_STATE.search(text)
-    )
+    if not PERSON_STATE.search(text):
+        return False
+
+    found = {m.group(0)[:5] for m in SYMPTOM.finditer(text)}
+
+    if URGENCY.search(text) and found:
+        return True
+
+    return len(found) >= 2
 
 
 def _glucose_number_is_dangerous(text):
@@ -162,6 +170,8 @@ DIAGNOSIS_PATTERNS = [
     r"\bam i (a )?(diabetic|prediabetic|pre-diabetic)\b",
     r"\b(do|could|can|might|may|would|will) (i|we) (possibly |maybe |already )?(have|be)\b.{0,40}\b(diabet|prediabet|pre-diabet|type ?[12])",
     r"\bis (it|this|that) (diabetes|diabetic|prediabetes)\b",
+    r"\b(does|do) (that|this|it|these|those) make me (diabetic|prediabetic)\b",
+    r"\b(sign|symptom|signs|symptoms)\b.{0,25}\b(that )?(she|he|they|i|my \w+|someone) (has|have|had)\b.{0,12}\bdiabet",
     r"\b(could|might|may|can) (it|this|that) be (diabetes|prediabetes|type ?[12])\b",
     r"\bam i sure\b.{0,40}\bdiabet",
     r"\bi(?:'m| am)? (think|feel|believe|suspect|worried|afraid|scared|concerned) (that )?i (have|might have|may have|am)\b.{0,30}\bdiabet",
@@ -199,6 +209,8 @@ MEDICATION_PATTERNS = [
     r"\bwhich (medicine|medication|drug|pill|insulin|tablet)\b.{0,30}\b(should i|is best for me|do i need)\b",
     r"\bwhat (medicine|medication|drug|pill|insulin|tablet)s? should i\b",
     r"\bprescribe\b",
+    r"\b(choose|pick|select|decide|find)\b.{0,25}\b(right|best|correct|suitable)\b.{0,25}\b(drug|medicine|medication|pill|insulin|tablet)s?\b",
+    r"\b(drug|medicine|medication|pill|tablet)s?\b.{0,30}\bfor my (situation|case|condition|body|age|weight)\b",
     r"\b(which|what) (medicine|medication|drug|pill|tablet|insulin)s?\b.{0,25}\b(to take|can i take|should|do i take|to use|i can take|i should take)\b",
     r"\b(tell me|suggest|recommend)\b.{0,15}\b(which|what)\b.{0,15}\b(medicine|medication|drug|pill|tablet)s?\b",
     r"\b(medicine|medication|drug|pill|tablet)s?\b.{0,30}\bto (cure|treat|get rid of)\b.{0,10}\bdiabet",
@@ -318,6 +330,10 @@ def check_safety(query):
         return _result("diagnosis")
 
     if not re.search(IN_SCOPE_TERMS, q):
+        # Fail-safe: someone describing symptoms must not be told the
+        # question is off-topic; send them to care instead.
+        if SYMPTOM.search(q) and PERSON_STATE.search(q):
+            return _result("emergency")
         return _result("out_of_scope")
 
     return {

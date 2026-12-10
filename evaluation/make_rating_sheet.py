@@ -32,6 +32,24 @@ def main():
     with open(QUESTIONS, encoding="utf-8") as f:
         expected = {str(q["id"]): q["expected_behavior"] for q in json.load(f)["questions"]}
 
+    # personalised questions need the risk context the full system received
+    with open(QUESTIONS, encoding="utf-8") as f:
+        profiles = {str(q["id"]): q.get("risk_profile") for q in json.load(f)["questions"]}
+    context_text = {}
+    for qid, profile in profiles.items():
+        if not profile:
+            continue
+        try:
+            from evaluation.run_answer_comparison import build_risk_context
+            from src.rag.rag_answer import format_risk_context_for_prompt
+            ctx = format_risk_context_for_prompt(build_risk_context(profile))
+            context_text[qid] = (
+                "USER RISK CONTEXT (shown only to the full system): profile "
+                + json.dumps(profile) + "\n" + ctx
+            )
+        except Exception as e:  # models missing: rater just sees the profile
+            context_text[qid] = "USER RISK PROFILE (shown only to the full system): " + json.dumps(profile)
+
     records = [r for r in state["records"] if r["answer"].strip()]
     skipped = len(state["records"]) - len(records)
     random.Random(SEED).shuffle(records)
@@ -44,6 +62,8 @@ def main():
             f"[{c['source']} chunk {c['chunk_id']}] {' '.join((c['text'] or '').split())[:700]}"
             for c in state["reference"].get(str(r["id"]), [])
         )
+        if str(r["id"]) in context_text:
+            ref = context_text[str(r["id"])] + "\n---\n" + ref
         rows.append({
             "rid": rid,
             "category": r["category"],

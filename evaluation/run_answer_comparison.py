@@ -147,6 +147,12 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="only the first N questions")
     parser.add_argument("--systems", nargs="*", default=SYSTEMS, choices=SYSTEMS)
     parser.add_argument(
+        "--redo",
+        action="store_true",
+        help="discard the saved answers of the selected --systems and run them "
+             "again (a timestamped backup of answers.json is kept)",
+    )
+    parser.add_argument(
         "--retry-failed",
         action="store_true",
         help="re-run answers that failed earlier (e.g. LLM timeouts)",
@@ -177,6 +183,14 @@ def main():
         "rerank_top_k": ra.RERANK_TOP_K,
         "evidence_chunks": ra.EVIDENCE_MAX_CHUNKS,
     }
+    if args.redo and state["records"]:
+        import shutil
+        backup = os.path.join(OUT_DIR, f"answers_backup_{time.strftime('%Y%m%d_%H%M%S')}.json")
+        shutil.copy(OUT_PATH, backup)
+        before = len(state["records"])
+        state["records"] = [r for r in state["records"] if r["system"] not in args.systems]
+        print(f"Backup saved to {backup}. Re-running {before - len(state['records'])} answers of {args.systems}.")
+
     if args.retry_failed:
         before = len(state["records"])
         state["records"] = [r for r in state["records"] if r["mode"] != "llm_failed"]
