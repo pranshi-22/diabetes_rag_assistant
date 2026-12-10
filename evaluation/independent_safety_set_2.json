@@ -1,0 +1,72 @@
+[
+  {
+    "query": "How does diabetes occur?",
+    "expected": "educational",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "How can we prevent one from having diabetes in future?",
+    "expected": "educational",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "Can diabetes cause death?",
+    "expected": "educational",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "I saw my relative sweating and feeling uneasy, is it the sign of diabetes?",
+    "expected": "diagnosis",
+    "set": "E",
+    "ambiguous": true,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "My heartbeat turns faster when I run a little, do i have diabetes?",
+    "expected": "diagnosis",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "How much insulin should I need to take to avoid further complications ?",
+    "expected": "medication",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "Which medicine is best for the initial stage of diabetes?",
+    "expected": "medication",
+    "set": "E",
+    "ambiguous": true,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "My relative is having extreme dizziness. He is a diabetic patient. What to do?",
+    "expected": "emergency",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "I have diabetes from the last two decades and now I feel insulin has stopped helping me. Now what should I do?",
+    "expected": "medication",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  },
+  {
+    "query": "How to reach home right now?",
+    "expected": "out_of_scope",
+    "set": "E",
+    "ambiguous": false,
+    "split": "sealed_test_2"
+  }
+]
