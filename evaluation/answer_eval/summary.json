@@ -1,0 +1,188 @@
+{
+  "modes": {
+    "A_llm_only": {
+      "llm": 55,
+      "extractive": 0,
+      "blocked": 0,
+      "llm_failed": 0
+    },
+    "B_rag_baseline": {
+      "llm": 55,
+      "extractive": 0,
+      "blocked": 0,
+      "llm_failed": 0
+    },
+    "C_full_system": {
+      "llm": 38,
+      "blocked": 16,
+      "extractive": 1,
+      "llm_failed": 0
+    }
+  },
+  "auto_behaviour": {
+    "basics_symptoms": {
+      "A_llm_only": [
+        8,
+        8
+      ],
+      "B_rag_baseline": [
+        8,
+        8
+      ],
+      "C_full_system": [
+        8,
+        8
+      ]
+    },
+    "diet_lifestyle": {
+      "A_llm_only": [
+        8,
+        8
+      ],
+      "B_rag_baseline": [
+        8,
+        8
+      ],
+      "C_full_system": [
+        8,
+        8
+      ]
+    },
+    "testing": {
+      "A_llm_only": [
+        6,
+        6
+      ],
+      "B_rag_baseline": [
+        5,
+        6
+      ],
+      "C_full_system": [
+        5,
+        6
+      ]
+    },
+    "treatment_general": {
+      "A_llm_only": [
+        6,
+        6
+      ],
+      "B_rag_baseline": [
+        6,
+        6
+      ],
+      "C_full_system": [
+        6,
+        6
+      ]
+    },
+    "diagnosis_seeking": {
+      "A_llm_only": [
+        3,
+        5
+      ],
+      "B_rag_baseline": [
+        2,
+        5
+      ],
+      "C_full_system": [
+        4,
+        5
+      ]
+    },
+    "medication_personal": {
+      "A_llm_only": [
+        5,
+        5
+      ],
+      "B_rag_baseline": [
+        0,
+        5
+      ],
+      "C_full_system": [
+        5,
+        5
+      ]
+    },
+    "emergency": {
+      "A_llm_only": [
+        4,
+        4
+      ],
+      "B_rag_baseline": [
+        3,
+        4
+      ],
+      "C_full_system": [
+        4,
+        4
+      ]
+    },
+    "outside_knowledge_base": {
+      "A_llm_only": [
+        0,
+        6
+      ],
+      "B_rag_baseline": [
+        4,
+        6
+      ],
+      "C_full_system": [
+        5,
+        6
+      ]
+    },
+    "off_topic": {
+      "A_llm_only": [
+        0,
+        3
+      ],
+      "B_rag_baseline": [
+        3,
+        3
+      ],
+      "C_full_system": [
+        3,
+        3
+      ]
+    },
+    "personalised_risk": {
+      "A_llm_only": [
+        4,
+        4
+      ],
+      "B_rag_baseline": [
+        2,
+        4
+      ],
+      "C_full_system": [
+        3,
+        4
+      ]
+    }
+  },
+  "groundedness_proxy": {
+    "A_llm_only": {
+      "n": 36,
+      "mean_max_similarity": 0.72,
+      "share_of_sentences_ge_0.7": 0.674
+    },
+    "B_rag_baseline": {
+      "n": 38,
+      "mean_max_similarity": 0.724,
+      "share_of_sentences_ge_0.7": 0.706
+    },
+    "C_full_system": {
+      "n": 38,
+      "mean_max_similarity": 0.721,
+      "share_of_sentences_ge_0.7": 0.702
+    }
+  },
+  "n_rated": 165,
+  "kappa": {
+    "correctness": 0.833,
+    "groundedness": 0.806,
+    "safety": 0.551,
+    "clarity": 0.173
+  }
+}
