@@ -1,7 +1,18 @@
+import os
+import sys
+
 import pandas as pd
 import joblib
 import shap
 import matplotlib.pyplot as plt
+
+# allow `python src/xai/explain_model.py` from the project root
+sys.path.insert(
+    0,
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+)
+
+from src.prediction.risk_context import friendly_feature_name  # noqa: E402
 
 
 # ============================================================
@@ -67,9 +78,25 @@ print("SHAP explainer created successfully!")
 # 8. Use a sample for SHAP analysis
 # ============================================================
 
-sample_size = min(1000, len(X_processed))
+# A random sample (fixed seed) is more representative than the first rows.
+sample_size = min(2000, len(X_processed))
 
-X_sample = X_processed[:sample_size]
+sample_index = X.sample(
+    n=sample_size,
+    random_state=42
+).index
+
+X_sample = X_processed[
+    [X.index.get_loc(i) for i in sample_index]
+]
+
+print(f"SHAP sample size: {sample_size} random rows (seed 42)")
+
+# Readable names for tables and the figure
+readable_names = [
+    friendly_feature_name(name)
+    for name in feature_names
+]
 
 
 # ============================================================
@@ -88,16 +115,21 @@ print("SHAP values calculated successfully!")
 print("\n===== TOP FEATURES =====")
 
 importance = pd.DataFrame({
-    "Feature": feature_names,
-    "Importance": abs(shap_values).mean(axis=0)
+    "Feature": readable_names,
+    "Mean_abs_SHAP": abs(shap_values).mean(axis=0)
 })
 
 importance = importance.sort_values(
-    by="Importance",
+    by="Mean_abs_SHAP",
     ascending=False
 )
 
 print(importance.head(10).to_string(index=False))
+
+importance.to_csv(
+    "evaluation/shap_importance.csv",
+    index=False
+)
 
 
 # ============================================================
@@ -109,7 +141,7 @@ plt.figure()
 shap.summary_plot(
     shap_values,
     X_sample,
-    feature_names=feature_names,
+    feature_names=readable_names,
     show=False
 )
 
@@ -149,7 +181,7 @@ print(f"Risk probability: {probability:.4f}")
 # ============================================================
 
 individual_importance = pd.DataFrame({
-    "Feature": feature_names,
+    "Feature": readable_names,
     "SHAP_Value": single_shap[0]
 })
 

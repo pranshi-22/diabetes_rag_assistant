@@ -1,0 +1,16 @@
+Feature,Mean_abs_SHAP
+HbA1c level,2.4244142
+Blood glucose level,1.6123735
+Age,0.62550473
+BMI,0.33288315
+Smoking history: No Info,0.17245722
+Hypertension,0.098388754
+Gender: Male,0.09596907
+Heart disease,0.07164551
+Gender: Female,0.023042409
+Smoking history: ever,0.0053359275
+Smoking history: never,0.0049072998
+Smoking history: current,0.004150805
+Smoking history: not current,0.0027591654
+Smoking history: former,0.0026784197
+Gender: Other,0.0

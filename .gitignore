@@ -50,3 +50,4 @@ data/knowledge_base/vector_store/*.index
 # Local backups made when rebuilding the vector store
 data/knowledge_base/vector_store/metadata_backup.json
 data/knowledge_base/vector_store/metadata_previous.json
+data/raw/diabetes_prediction_dataset.csv
